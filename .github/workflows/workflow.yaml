@@ -1,0 +1,32 @@
+name: "Kong Custon Plugin CI/CD"
+
+concurrency:
+  group: ${{ github.workflow }} ${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+on:
+  pull_request: {}
+  push:
+    branches:
+    - master
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        kongVersion:
+        - "2.8.x"
+        - "3.5.x"
+        - "dev"
+        - "3.5.x.x"
+    steps:
+    - uses: actions/checkout@v6
+    - uses: Kong/kong-pongo-action@v1
+      with:
+        pongo_version: latest
+        kong_version: ${{ matrix.kongVersion }}
+
+    - run: pongo run
